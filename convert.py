@@ -33,18 +33,28 @@ def render(md_text):
     <body>{body}</body>
     </html>"""
 
-def render_single_file(filename, outfile):
-    with open(args.file, "r") as f:
+def render_single_file(filename, outfile, mkdir=False):
+    with open(filename, "r") as f:
         text = f.read()
     html = render(text)
+    outdir = os.path.split(outfile)[0]
+    os.makedirs(outdir, exist_ok=True)
     with open(outfile, 'w') as f:
         f.write(html)
 
 def render_dir(indir, outdir):
-    files = glob.glob("*.md") + glob.glob("**/*.md", recursive=True)
+    files = glob.glob(f"{indir}/**/*.md", recursive=True)
     files = filter_gitignore(files)
-    print(files)
-
+    outs = []
+    for file in files:
+        d, f = os.path.split(file)
+        if f.lower() == "readme.md":
+            f = "index.html"
+        else:
+            f = f"{f[:-3]}.html"
+        outs.append(os.path.join(outdir, d, f))
+    for i, o in zip(files, outs):
+        render_single_file(i, o, mkdir=True)
 
 
 def main():
