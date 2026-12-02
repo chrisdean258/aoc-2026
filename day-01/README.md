@@ -168,3 +168,13 @@ most_common_nums = [num[0] for num in most_common]
 
 print(math.prod(most_common_nums))
 ```
+
+## Final thoughts:
+
+The strengths of the 12 day AOC over the 25 day AOC are that we only have to do
+1 of these problems, not 3. Fairly simple, bog standard opening for Advent of
+Code, could see a beginner getting caught up in the best way to count items and
+get an arbitrary number of maxs or mins and doing some horrendous hand written
+3 max find algorithm or a lot of sorts.
+
+Final grade: C, its a first day problem

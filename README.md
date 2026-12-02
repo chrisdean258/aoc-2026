@@ -6,5 +6,12 @@ Code can be found [here](https://github.com/chrisdean258/aoc-2026)
 
 No AI will be used in writing solutions or write-ups for this project.
 
+Additionally, all problems will be solved with python standard library and
+built-ins plus common packages such as numpy as much as possible, with the
+exception if there is a nonlinear system to solve in which case I reserve the
+right to use a solver, or if there is a really cool approach that is only
+opened up with package.
+
 [Day 01](day-01/)
+[Day 02](day-02/)
 
