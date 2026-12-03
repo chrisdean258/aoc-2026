@@ -92,6 +92,43 @@ the points that are hashes in a set and use set membership to test because the
 corresponding nested if statements that are needed to bounds check if you
 director test the grid are gross.
 
+Say we are looking at these two points
+
+```
+..........
+..#....... <- (1, 2)
+..........
+......#... <- (3, 6)
+..........
+..........
+```
+
+Then we get this vector
+
+```
+..........
+..#━━━┓... <2, 4>
+......┃...
+......v...
+..........
+..........
+```
+
+And rotate it and add it to the two original points to see if those targets are also hashes
+
+```
+..........
+..#....... <- (1, 2)
+..┃.......
+..┃...#... <- (4, 6)
+..┃...┃...
+<━┛...┃... <- (6, 0)
+      ┃
+    <━┛    <- (8, 4)
+```
+
+This also demonstrates why the bounds checking is necessary if you're trying to directly index the grid
+
 
 ### Final Result
 
