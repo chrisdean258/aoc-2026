@@ -12,6 +12,7 @@ exception if there is a nonlinear system to solve in which case I reserve the
 right to use a solver, or if there is a really cool approach that is only
 opened up with package.
 
-[Day 01](day-01/)
-[Day 02](day-02/)
+- [Day 01](day-01/)
+- [Day 02](day-02/)
+- [Day 03](day-03/)
 
