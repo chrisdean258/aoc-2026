@@ -130,3 +130,29 @@ Solve times:
 Part 1: 13:30
 Part 2: 2:42
 Total: 16:12
+
+## Note From later on
+
+After watching some other solutions on this I came up with a much more straight forward solution
+
+```python
+def solve(string):
+    for l in range(1, len(string)):
+        for i in range(l):
+            if len(set(string[i::l]) - {"?"}) > 1:
+                break
+        else:
+            return l
+    return len(string)
+```
+
+This one looks at every `l`th character for increasing values of `l` and sees
+if they are all the same or a "?". By converting the string slices into a set
+and removing "?" we can easily test if that a single character by looking at
+the length of the set. 
+
+I like this solution because it uses the third parameter of string slices and
+set differences, both of which are not super utilized in programming in
+general. This also just feels a lot cleaner than substituting the "?" in the
+pattern in the above solution, pulling together characters that need to be the
+same, rather than creating an updating a pattern to solve apply against chunks.
