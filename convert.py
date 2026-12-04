@@ -27,7 +27,6 @@ def render(md_text):
     return f"""<!DOCTYPE html>
     <html>
     <head>
-      <link rel="stylesheet" href="https://jsdelivr.net">
       <style>{pygments_css}</style>
     </head>
     <body>{body}</body>
