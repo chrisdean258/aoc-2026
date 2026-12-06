@@ -208,3 +208,80 @@ Part 2: 01:01:41
 Total:  01:17:05   
 
 
+### Post Solution notes
+
+Alright, here's the keys to what I missed night of:
+
+1. Given the three known coordinates we can determine that the distance between
+   adjacent nodes is 1. This is because there must be a whole number of squares
+   between nodes and were given nodes that fall with first coordinates at 47,
+   29, and 56. The greatest common divisor of these three numbers is 1, so we
+   do not have a scaling factor.
+2. To transform a vector (from one node to another) from our grid to the given
+   coordinate system, we only need to decide whether to swap the two elements,
+   and whether to negate the two elements.
+
+This I give you
+
+```python
+def find(node):
+    for i in range(size):
+        for j in range(size):
+            if grid[i][j] == node:
+                return i, j
+
+one = find("1")
+two = find("2")
+tts = find("2026")
+
+one_t = (47, 30)
+two_t = (29, 59)
+
+
+ti = two[0] - one[0]
+ei = two_t[0] - one_t[0]
+tj = two[1] - one[1]
+ej = two_t[1] - one_t[1]
+
+swap = False
+if abs(ti) != abs(ei):
+    swap = True
+    ti, tj = tj, ti
+
+neg_i = False
+if ti == -ei:
+    neg_i = True
+
+neg_j = False
+if tj == -ej:
+    neg_j = True
+
+i = tts[0] - one[0]
+j = tts[1] - one[1]
+
+if swap:
+    i, j = j, i
+if neg_i:
+    i = -i
+if neg_j:
+    j = -j
+
+print(one_t[0] + i, one_t[1] + j)
+```
+
+First, find the nodes. We do not need to find "3", as we only used it to
+determine the scale factor (1) statically. Then look at the vector from grid
+"1" to grid "2" and compare it to the expected vector from given coordinates of
+"1" to "2". Record if a swap is needed and what elements should be negated.
+
+Then look at the the grid vector from "1" to "2026". Replay the swaps and
+negations and add it to the coordinate vector to "1" to find the final location.
+
+Definitely a trick heren that the grid and real world spacing matched but that
+has to be  derived, and its also worth noting that it does assume that the grid
+is aligned to the coordinate system (otherwise we would be pretty boxed in to
+using linear algebra).
+
+Anyway, knowign that I'm pretty happy with my numpy based solution as it seems
+to make the fewest ungiven assumptions, even though it ends up using floating
+point
