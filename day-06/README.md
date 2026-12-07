@@ -285,3 +285,33 @@ using linear algebra).
 Anyway, knowign that I'm pretty happy with my numpy based solution as it seems
 to make the fewest ungiven assumptions, even though it ends up using floating
 point
+
+#### Post Post note:
+
+This gets a lot easier if you encode the coordinates as complex numbers
+
+```python
+def find(node):
+    for i in range(size):
+        for j in range(size):
+            if grid[i][j] == node:
+                return i +  j * 1j
+
+one = find("1")
+two = find("2")
+tts = find("2026")
+
+one_t = 47 + 30j
+two_t = 29 + 59j
+
+t = two - one
+e = two_t - one_t
+
+r = e / t
+
+print(r * (tts - one) + one_t)
+```
+
+Rather than manually figuring out how to rotate and flip the vector, just
+divide two complex numbers and that will naturally give you the roation and
+flip.
