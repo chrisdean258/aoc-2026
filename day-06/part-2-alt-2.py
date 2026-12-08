@@ -28,13 +28,11 @@ for j in range(size):
     grid[0][j] = node
     placed.add(node)
     targets = edges[node] - placed
-    node = min(targets, key= lambda n: len(edges[n]))
+    node = min(targets, key=lambda n: len(edges[n]))
 
 
 for i in range(1, size):
-    for node in edges[first_node]:
-        if node not in placed:
-            break
+    node = next(node for node in edges[first_node] if node not in placed)
     first_node = node
     for j in range(size):
         grid[i][j] = node

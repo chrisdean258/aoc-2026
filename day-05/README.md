@@ -112,6 +112,7 @@ under a second
 
 ```python
 import fileinput
+import itertools
 
 line = fileinput.input().readline()
 
@@ -119,7 +120,8 @@ buttons = [l[1:-1] for l in line.split()]
 seen = {0}
 prev_len = 0
 
-while True:
+while prev_len < len(seen):
+    prev_len = len(seen)
     for state in seen.copy():
         for action in buttons:
             if action == "oct":
@@ -137,11 +139,11 @@ while True:
                 new = int(str(state) + action)
             if new <= 9999:
                 seen.add(new)
-    if len(seen) == prev_len:
-        break
-    prev_len = len(seen)
 
 print(sum(seen))
+
+
+
 ```
 
 Yeah nothing special about this problem except recognizing that there is a

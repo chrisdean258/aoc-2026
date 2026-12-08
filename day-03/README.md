@@ -168,3 +168,31 @@ AOC feeling of wondering what the second part of the problem could be and when
 opening it up feeling like it couldn't possibly have been anything else
 
 
+## Notes from Later
+
+I converted this to use complex numbers. Its marginally slower but the code is
+a lot better IMO.
+
+```python
+import fileinput
+from itertools import combinations
+
+points = set(i + j * 1j for i, line in enumerate(fileinput.input()) for j, ch in enumerate(line) if ch == "#")
+
+total = 0
+for p1, p2 in combinations(points, 2):
+    d = (p2 - p1) * 1j
+    total += (p1 + d) in points and (p2 + d) in points
+
+print(total // 2)
+```
+
+For some reason I am getting the count wrong when I add the check equivalent to this
+```python
+    if jj > j:
+        continue
+```
+
+But double counting everything and dividing by 2 is perfectly fine and doesn't
+affect time complexity. Its only about 10% savings (for the incorrect result).
+I suspect there is a lot that could be optimized here

@@ -27,6 +27,7 @@ def render(md_text):
     return f"""<!DOCTYPE html>
     <html>
     <head>
+      <meta name="color-scheme" content="dark" />
       <style>{pygments_css}</style>
     </head>
     <body>{body}</body>

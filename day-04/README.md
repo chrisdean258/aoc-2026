@@ -136,14 +136,19 @@ Total: 16:12
 After watching some other solutions on this I came up with a much more straight forward solution
 
 ```python
+import fileinput
+
 def solve(string):
     for l in range(1, len(string)):
-        for i in range(l):
-            if len(set(string[i::l]) - {"?"}) > 1:
-                break
-        else:
+        if all(len(set(string[i::l]) - {"?"}) <= 1 for i in range(l)):
             return l
     return len(string)
+
+
+print(sum(solve(line.strip()) for line in fileinput.input()))
+print(solve("".join(fileinput.input()).replace("\n", "")))
+
+
 ```
 
 This one looks at every `l`th character for increasing values of `l` and sees
@@ -156,3 +161,4 @@ set differences, both of which are not super utilized in programming in
 general. This also just feels a lot cleaner than substituting the "?" in the
 pattern in the above solution, pulling together characters that need to be the
 same, rather than creating an updating a pattern to solve apply against chunks.
+
