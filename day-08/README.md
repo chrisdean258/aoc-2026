@@ -97,9 +97,12 @@ approximately half the number of bits each time. TO get down to a small number
 of bits So for an n bit number this give `O(log(n))` or `O(log(log(v))` for
 input value v. That's a bit faster than logarithmic.
 
-Anyway here is the final code
+Anyway here is the final code. The calculation of the reduced index was 
+simplified mathematically to reduce unnecessary variables
 
 ```python
+#!/usr/bin/env python3
+
 import fileinput
 import math
 
@@ -111,12 +114,8 @@ with fileinput.input() as f:
 pstart += 100000000000000
 
 def cal_reduced_idx(idx):
-    N = int((1 + math.sqrt(1 - 4 * (-2 * idx + 16))) / 2)
-    origin_start = N - 1
-    target_start = origin_start * (origin_start + 1) // 2 + 8
-    target_index = idx - target_start
-    origin_index = N - 1 - target_index
-    return origin_start + origin_index
+    N = int((1 + math.sqrt(1 + 8 * (idx - len(seed)))) / 2)
+    return N * (N + 3) // 2 - 2 + len(seed) - idx
 
 r = ""
 for val in range(pstart-1, pstart + plength-1):
