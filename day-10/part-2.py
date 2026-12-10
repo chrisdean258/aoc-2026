@@ -3,6 +3,8 @@
 import fileinput
 import math
 import heapq
+import time
+import profiling.tracing
 from collections import defaultdict
 
 boards = [[]]
@@ -23,18 +25,12 @@ for board in boards:
 boards = b2
 
 def d(pts, es):
-    return max(abs((c := p - e).real) + abs(c.imag) for p, e in zip(pts, es))
+    return max([abs((c := p - e).real) + abs(c.imag) for p, e in zip(pts, es)])
 
 def neighbors(board, poss):
     rv = []
     for d in [1, -1, 1j, -1j]:
-        new = []
-        for pos in poss:
-            posp = pos + d
-            if board[posp] == "#":
-                posp = pos
-            new.append(posp)
-        rv.append(tuple(new))
+        rv.append(tuple([c if board[c := pos + d] != "#" else pos for pos in poss]))
     return rv
 
 counter = 0
@@ -53,10 +49,17 @@ def solve(board):
             if item in seen:
                 continue
             seen.add(item)
+            # ed = max([abs((c := p - e).real) + abs(c.imag) for p, e in zip(item, ends)]) + n + 1
             ed = d(item, ends) + n + 1
             heapq.heappush(q, (ed, n + 1, counter, item))
             counter += 1
     return -1
 
-print(math.prod(solve(board) for board in boards))
+# print(math.prod(solve(board) for board in boards))
+for board in boards[:]:
+    start = time.monotonic()
+    soln = solve(board)
+    # profiling.tracing.run('solve(board)')
+    print(soln, time.monotonic() - start)
+
 
