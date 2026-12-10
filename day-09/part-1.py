@@ -11,7 +11,6 @@ def setb(i, j, ch):
     global changes
     if 0 <= i < N and 0 <= j < N:
         board[i][j] = ch
-        changes += 1
 
 def getb(i, j):
     if 0 <= i < N and 0 <= j < N:
@@ -45,9 +44,11 @@ while changes != 0:
 
             if c := traces.get(v):
                 setb(i, j, c)
+                changes += 1
 
             if c := traces.get(vp ^ 15):
                 setb(i, j, c)
+                changes += 1
 
 
 print("\n".join("".join(b) for b in board))

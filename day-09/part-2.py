@@ -2,6 +2,9 @@
 
 import fileinput
 from collections import deque
+import sys
+
+sys.setrecursionlimit(1000000000)
 
 board = [list(line.strip()) for line in fileinput.input()]
 N = len(board)
@@ -20,8 +23,7 @@ def getb(i, j):
 
 
 traces = { 5: "|", 10: "-", 6: "F", 12: "7", 3: "L", 9: "J"}
-trace_r = {v:k for k,v in traces.items()} | {"#": 0}
-trace_r2 = trace_r | {".": 15}
+trace_r = {v:k for k,v in traces.items()} | {"#": 0, '.': 15}
 def do_test(v, vp, i, j, chs, val):
     c = getb(i, j)
     if c in chs:
@@ -30,6 +32,25 @@ def do_test(v, vp, i, j, chs, val):
         vp |= val
     return v, vp
 
+def resolve(i, j):
+    v = 0
+    vp = 0
+
+    v, vp = do_test(v, vp, i, j-1, "FL-", 8)
+    v, vp = do_test(v, vp, i, j+1, "J7-", 2)
+    v, vp = do_test(v, vp, i-1, j, "F7|", 1)
+    v, vp = do_test(v, vp, i+1, j, "LJ|", 4)
+
+    if c := traces.get(v):
+        setb(i, j, c)
+        return True
+
+    if c := traces.get(vp ^ 15):
+        setb(i, j, c)
+        return True
+    return False
+
+
 changes = 1
 while changes != 0:
     changes = 0
@@ -37,62 +58,75 @@ while changes != 0:
         for j in range(N):
             if board[i][j] != ".":
                 continue
-            v = 0
-            vp = 0
+            changes += resolve(i, j)
 
-            v, vp = do_test(v, vp, i, j-1, "FL-", 8)
-            v, vp = do_test(v, vp, i, j+1, "J7-", 2)
-            v, vp = do_test(v, vp, i-1, j, "F7|", 1)
-            v, vp = do_test(v, vp, i+1, j, "LJ|", 4)
 
-            if c := traces.get(v):
-                setb(i, j, c)
 
-            if c := traces.get(vp ^ 15):
-                setb(i, j, c)
+def check_loop_length(i, j):
+    seen = set()
+    s = [(i, j)]
+    while s:
+        i, j = s.pop()
+        if board[i][j] == '.':
+            return None
+        if (i, j) in seen:
+            continue
+        seen.add((i, j))
+        v = trace_r[board[i][j]]
+        if v & 1: s.append((i - 1, j))
+        if v & 4: s.append((i + 1, j))
+        if v & 2: s.append((i, j + 1))
+        if v & 8: s.append((i, j - 1))
+    return len(seen)
 
-print("\n".join("".join(b) for b in board))
-print()
 
 target = N * N - sum(c == "#" for row in board for c in row)
-
-def can_go_left(i, j):
-    return getb(i, j) in "J7-." and getb(i, j - 1) in "FL-."
-
-def can_go_right(i, j):
-    return getb(i, j) in "FL-." and getb(i, j + 1) in "J7-."
-
-def can_go_up(i, j):
-    return getb(i, j) in "JL|." and getb(i - 1, jRRRRRRRRRRRRRRRR
-
-def can_go_down(i, j):
-    return getb(i, j) in "F7|." and getb(i + 1, j) in "JL|."
-
-
-seen = set()
-l = []
-start = (0,0)
-def dfs(i, j):
-    if (i, j) == start and len(l) == target:
+def recursive_fill_in(i, j):
+    if i == j == N - 1:
         return True
-    if (i, j) in seen:
+    if j == N:
+        return recursive_fill_in(i + 1, 0)
+    if board[i][j] != '.':
+        return recursive_fill_in(i, j + 1)
+    if resolve(i, j):
+        check = check_loop_length(i, j)
+        if check == target:
+            return True
+        if check is not None:
+            board[i][j] = '.'
+            return False
+        if recursive_fill_in(i, j + 1):
+            return True
+        board[i][j] = '.'
         return False
-    seen.add((i, j))
-    l.append((i, j))
-    if can_go_left(i, j) and dfs(i, j - 1):
+    if getb(i+1, j) != '.' or getb(i, j+1)!= '.':
+        return False
+
+    setb(i + 1, j,"|")
+    r = resolve(i, j)
+    setb(i + 1, j, '.')
+    if r and recursive_fill_in(i, j + 1):
         return True
-    if can_go_right(i, j) and dfs(i, j + 1):
+    board[i][j] = "."
+
+    setb(i, j + 1, "-")
+    r = resolve(i, j)
+    setb(i, j + 1, ".")
+    if r and recursive_fill_in(i, j + 1):
         return True
-    if can_go_up(i, j) and dfs(i - 1, j):
-        return True
-    if can_go_down(i, j) and dfs(i + 1, j):
-        return True
-    l.pop()
-    seen.remove((i, j))
+    board[i][j] = "."
+    return False
 
 
-dfs(*start)
-print(l)
+
+print(recursive_fill_in(0, 0))
+
+mapping = "|-F7LJ#", "│─┌┐└┘ "
+
+
+print("\n".join("".join(b) for b in board).translate(str.maketrans(*mapping)))
+print()
+
 
 cost = {
     "|": 2,
