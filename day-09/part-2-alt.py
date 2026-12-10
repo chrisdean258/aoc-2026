@@ -2,6 +2,9 @@
 
 import fileinput
 from collections import deque
+import sys
+
+sys.setrecursionlimit(1000000000)
 
 board = [list(line.strip()) for line in fileinput.input()]
 N = len(board)
@@ -57,8 +60,6 @@ while changes != 0:
                 continue
             changes += resolve(i, j)
 
-print("\n".join("".join(b) for b in board))
-print()
 
 target = N * N - sum(c == "#" for row in board for c in row)
 
@@ -67,11 +68,11 @@ def check_loop_length(i, j):
     s = [(i, j)]
     while s:
         i, j = s.pop()
+        if board[i][j] == '.':
+            return None
         if (i, j) in seen:
             continue
         seen.add((i, j))
-        if board[i][j] == '.':
-            return None
         v = trace_r[board[i][j]]
         if v & 1: s.append((i - 1, j))
         if v & 4: s.append((i + 1, j))
@@ -98,28 +99,33 @@ def recursive_fill_in(i, j):
             return True
         board[i][j] = '.'
         return False
+    if getb(i+1, j) != '.' or getb(i, j+1)!= '.':
+        return False
+
     setb(i + 1, j,"|")
-    if resolve(i, j):
-        if recursive_fill_in(i, j + 1):
-            return True
+    r = resolve(i, j)
     setb(i + 1, j, '.')
+    if r and recursive_fill_in(i, j + 1):
+        return True
     board[i][j] = "."
 
     setb(i, j + 1, "-")
-    if resolve(i, j):
-        if recursive_fill_in(i, j + 1):
-            return True
-    board[i][j] = "."
+    r = resolve(i, j)
     setb(i, j + 1, ".")
+    if r and recursive_fill_in(i, j + 1):
+        return True
+    board[i][j] = "."
     return False
 
 
 
 print(recursive_fill_in(0, 0))
-print("\n".join("".join(b) for b in board))
+
+mapping = "|-F7LJ#", "│─┌┐└┘ "
+
+
+print("\n".join("".join(b) for b in board).translate(str.maketrans(*mapping)))
 print()
-
-
 
 
 cost = {
