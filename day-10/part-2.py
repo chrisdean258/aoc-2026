@@ -4,7 +4,6 @@ import fileinput
 import math
 import heapq
 import time
-import profiling.tracing
 from collections import defaultdict
 
 boards = [[]]

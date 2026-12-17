@@ -4,7 +4,6 @@ import fileinput
 import math
 import heapq
 import time
-import profiling.tracing
 from collections import defaultdict
 
 boards = [[]]
@@ -24,8 +23,28 @@ for board in boards:
     b2.append(b)
 boards = b2
 
-def d(pts, es):
-    return max([abs((c := p - e).real) + abs(c.imag) for p, e in zip(pts, es)])
+def d(pts, estimates):
+    return max(estimates[pt] for pt in pts)
+
+def build_estimate_table(board):
+    q = [k for k, ch in board.items() if ch == "S"]
+    table = {k: 0 for k in q}
+    l = 0
+    while q:
+        nq = []
+        for item in q:
+            dist = table[item]
+            for d in [1, -1, 1j, -1j]:
+                ii = d + item
+                if ii in table:
+                    continue
+                if board[ii] == "#":
+                    continue
+                table[ii] = dist + 1
+                nq.append(ii)
+        q = nq
+    return table
+
 
 def neighbors(board, poss):
     rv = []
@@ -39,7 +58,8 @@ def solve(board):
     global counter
     starts = tuple(k for k, ch in board.items() if ch == "@")
     ends = tuple(k for k, ch in board.items() if ch == "S")
-    q = [(d(starts, ends), 0, -1, starts)]
+    ests = build_estimate_table(board)
+    q = [(d(starts, ests), 0, -1, starts)]
     seen = {q[0][2]}
     while q:
         ed, n, _, item = heapq.heappop(q)
@@ -50,16 +70,16 @@ def solve(board):
                 continue
             seen.add(item)
             # ed = max([abs((c := p - e).real) + abs(c.imag) for p, e in zip(item, ends)]) + n + 1
-            ed = d(item, ends) + n + 1
+            ed = d(item, ests) + n + 1
             heapq.heappush(q, (ed, n + 1, counter, item))
             counter += 1
     return -1
 
 # print(math.prod(solve(board) for board in boards))
 for board in boards[:]:
-    # start = time.monotonic()
-    # soln = solve(board)
-    profiling.tracing.run('solve(board)')
-    # print(soln, time.monotonic() - start)
+    start = time.monotonic()
+    soln = solve(board)
+    # profiling.tracing.run('solve(board)')
+    print(soln, time.monotonic() - start)
 
 
