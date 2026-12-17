@@ -11,6 +11,18 @@ enough code to make it valid python and feed it to `exec()` to do the
 evaluation for us
 
 ```python
+import fileinput
+
+instrs = [line.strip() for line in fileinput.input()]
+
+acc = 2026
+
+for instr in instrs:
+    if "if" in instr:
+        instr += " else acc"
+    exec(instr)
+
+print(acc)
 ```
 
 Yeah nothing special here, Part 2 much more interesting. Nice to be able to use
@@ -30,11 +42,45 @@ to evaluate whether there is a valid preimage in each of the branches and keep
 track of all of those values. 
 
 ```python
+import fileinput
+
+instrs = [line.strip() for line in fileinput.input()][::-1]
+
+vals = {2026}
+
+for line in instrs:
+    parts = line.split()
+    match parts[2:5]:
+        case ["acc", "+", i]:
+            i = int(i)
+            new_vals = {v - i for v in vals}
+        case [i , "-", acc]:
+            i = int(i)
+            new_vals = {i - v for v in vals}
+
+
+    match parts[7:]:
+        case []:
+            vals = new_vals
+        case [">", j]:
+            j = int(j)
+            v1 = {v for v in vals if v <= j}
+            v2 = {v for v in new_vals if v > j }
+            vals = v1 | v2
+        case ["<", j]:
+            j = int(j)
+            v1 = {v for v in vals if v >= j}
+            v2 = {v for v in new_vals if v < j }
+            vals = v1 | v2
+
+print(len(vals))
+
 ```
 
 The only problem
 ```sh
 $ grep -c "if" input
+90
 ```
 
 Yikes, with the possible number of preimages to keep track of doubling for
@@ -62,6 +108,61 @@ they overlap.
 ### All together
 
 ```python
+import fileinput
+
+instrs = [line.strip() for line in fileinput.input()][::-1]
+
+vals = [(2026, 2026)]
+
+def combine(arr):
+    arr.sort()
+    rv = arr[:1]
+    for ll, hh in arr[1:]:
+        l, h = rv[-1]
+        if h + 1 >= ll:
+            rv[-1] = (l, hh)
+        else:
+            rv.append((ll, hh))
+    return rv
+
+
+
+for i, line in enumerate(instrs):
+    print(f"{i} =>  {len(vals)} => {line}")
+    parts = line.split()
+    match parts[2:5]:
+        case ["acc", "+", i]:
+            i = int(i)
+            new_vals = [(l - i, h - i) for l, h in vals]
+        case [i , "-", "acc"]:
+            i = int(i)
+            new_vals = [(i - h, i - l) for l, h in vals]
+
+
+    match parts[7:]:
+        case []:
+            vals = new_vals
+
+        case [">", j]:
+            j = int(j)
+            v1 = [(l, h) for l, h in vals if h <= j]
+            v2 = [(l, j) for l, h in vals if l <= j < h]
+            v3 = [(l, h) for l, h in new_vals if l > j ]
+            v4 = [(j, h) for l, h in new_vals if l <= j < h]
+            vals = combine(v1 + v2 + v3 + v4)
+
+
+        case ["<", j]:
+            j = int(j)
+            v1 = [(l, h) for l, h in vals if l >= j]
+            v2 = [(j, h) for l, h in vals if h >= j > l]
+            v3 = [(l, h) for l, h in new_vals if h < j ]
+            v4 = [(l, j) for l, h in new_vals if l <= j < h]
+
+            vals = combine(v1 + v2 + v3 + v4)
+
+
+print(sum(h - l + 1 for l, h in vals))
 ```
 
 ## Final Grade
