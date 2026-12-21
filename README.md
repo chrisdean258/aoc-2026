@@ -23,4 +23,5 @@ opened up with package.
 - [Day 09](day-09/)
 - [Day 10](day-10/)
 - [Day 11](day-11/)
+- [Day 12](day-12/)
 
